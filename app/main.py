@@ -1,10 +1,26 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 
-from app.retriever import search_assessments
+from retriever import search_assessments
 
 
 app = FastAPI()
+
+
+@app.get("/")
+def root():
+
+    return {
+        "message": "SHL Assistant API is running"
+    }
+
+
+@app.get("/health")
+def health_check():
+
+    return {
+        "status": "ok"
+    }
 
 
 class Message(BaseModel):
@@ -52,14 +68,6 @@ def is_off_topic(text):
     return False
 
 
-@app.get("/health")
-def health_check():
-
-    return {
-        "status": "ok"
-    }
-
-
 @app.post("/chat")
 def chat(request: ChatRequest):
 
@@ -68,7 +76,6 @@ def chat(request: ChatRequest):
     conversation_text = " ".join(
         [msg.content for msg in request.messages]
     )
-
 
     # OFF TOPIC
 
@@ -80,7 +87,6 @@ def chat(request: ChatRequest):
             "end_of_conversation": False
         }
 
-
     # CLARIFICATION
 
     if needs_clarification(latest_message):
@@ -90,7 +96,6 @@ def chat(request: ChatRequest):
             "recommendations": [],
             "end_of_conversation": False
         }
-
 
     # RECOMMENDATIONS
 
